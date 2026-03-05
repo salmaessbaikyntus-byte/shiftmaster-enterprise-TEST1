@@ -1,0 +1,112 @@
+.analytics-view {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.card {
+  background: white;
+  border: 1px solid rgb(226 232 240);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+:host-context(.dark) .card {
+  background: rgb(15 23 42);
+  border-color: rgb(30 41 59);
+}
+
+.section-title {
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgb(100 116 139);
+}
+
+.heat-cell.heat-high { background: rgb(15 23 42); }
+:host-context(.dark) .heat-cell.heat-high { background: white; }
+.heat-cell.heat-mid-high { background: rgb(51 65 85); }
+:host-context(.dark) .heat-cell.heat-mid-high { background: rgb(203 213 225); }
+.heat-cell.heat-mid { background: rgb(148 163 184); }
+.heat-cell.heat-mid-low { background: rgb(226 232 240); }
+:host-context(.dark) .heat-cell.heat-mid-low { background: rgb(51 65 85); }
+.heat-cell.heat-low { background: rgb(248 250 252); }
+:host-context(.dark) .heat-cell.heat-low { background: rgb(30 41 59); }
+
+.radar-placeholder {
+  height: 250px;
+  background: linear-gradient(135deg, rgb(241 245 249) 0%, rgb(226 232 240) 100%);
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+:host-context(.dark) .radar-placeholder {
+  background: linear-gradient(135deg, rgb(30 41 59) 0%, rgb(51 65 85) 100%);
+}
+
+.radar-inner {
+  width: 120px;
+  height: 120px;
+  border: 2px dashed rgb(148 163 184);
+  border-radius: 50%;
+}
+
+.rotation-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bar-wrap {
+  flex: 1;
+  height: 24px;
+  background: rgb(241 245 249);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+:host-context(.dark) .bar-wrap {
+  background: rgb(51 65 85);
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  min-width: 4px;
+  transition: width 0.3s ease;
+}
+
+.what-if {
+  background: rgb(15 23 42);
+  color: white;
+}
+
+:host-context(.dark) .what-if {
+  background: white;
+  color: rgb(15 23 42);
+}
+
+.sim-card {
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+:host-context(.dark) .sim-card {
+  background: rgb(0 0 0 / 0.1);
+  border-color: rgb(0 0 0 / 0.1);
+}

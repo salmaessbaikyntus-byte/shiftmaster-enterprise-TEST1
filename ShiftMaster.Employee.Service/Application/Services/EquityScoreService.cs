@@ -51,7 +51,7 @@ public sealed class EquityScoreService(
     /// Availability score 0-100: coverage of weekdays declared as available.
     /// At least Mon-Fri expected for full score.
     /// </summary>
-    private static int ComputeAvailabilityScore(Employee employee)
+    private static int ComputeAvailabilityScore(Domain.Entities.Employee employee)
     {
         var slots = employee.AvailabilitySlots.Where(a => a.IsAvailable).ToList();
         if (slots.Count == 0) return 0;

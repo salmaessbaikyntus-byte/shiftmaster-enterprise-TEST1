@@ -1,0 +1,16 @@
+.kpi-card {
+  padding: 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(226 232 240);
+  background: white;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 120px;
+}
+
+:host-context(.dark) .kpi-card {
+  border-color: rgb(30 41 59);
+  background: rgb(15 23 42);
+}

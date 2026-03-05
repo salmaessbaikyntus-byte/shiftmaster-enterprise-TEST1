@@ -1,0 +1,189 @@
+<div class="analytics-view">
+  <!-- KPI Section -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+    <app-kpi-card
+      title="Couverture Plateau"
+      [value]="formatPercent(metrics().coverage)"
+      subtitle="Seuil critique: 90%"
+      [status]="metrics().coverage > 98 ? 'success' : metrics().coverage > 90 ? 'warning' : 'danger'"
+      icon="📊"
+      [trend]="{ value: 0.4, isPositive: true }"
+    />
+    <app-kpi-card
+      title="Indice d'Équité"
+      [value]="metrics().equity + '/100'"
+      subtitle="Basé sur rotation shifts"
+      status="success"
+      icon="⚖️"
+    />
+    <app-kpi-card
+      title="Règle des 10%"
+      [value]="metrics().compliance ? 'Conforme' : 'Violation'"
+      subtitle="Vérification temps réel"
+      [status]="metrics().compliance ? 'success' : 'danger'"
+      icon="🛡️"
+    />
+    <app-kpi-card
+      title="Coût RH Estimé"
+      [value]="formatCurrency(metrics().cost)"
+      subtitle="Période en cours"
+      status="neutral"
+      icon="€"
+    />
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Heatmap -->
+    <div class="lg:col-span-2 card">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h3 class="section-title">Densité de Présence</h3>
+          <p class="text-[10px] text-slate-400 mt-1">Analyse horaire par jour de la semaine</p>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="flex items-center gap-1">
+            <div class="w-2 h-2 rounded-full bg-slate-100 dark:bg-slate-800"></div>
+            <span class="text-[10px] text-slate-400">Faible</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <div class="w-2 h-2 rounded-full bg-slate-900 dark:bg-white"></div>
+            <span class="text-[10px] text-slate-400">Forte</span>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-25 gap-1">
+        <div class="col-span-1"></div>
+        @for (h of hours24; track $index; let i = $index) {
+          <div class="text-[8px] font-bold text-slate-400 text-center">{{ i }}h</div>
+        }
+        @for (day of weekdays; track day; let dIdx = $index) {
+          <div class="text-[8px] font-bold text-slate-400 flex items-center">{{ day }}</div>
+          @for (h of hours24; track $index; let hIdx = $index) {
+            @let val = getHeatmapVal(dIdx, hIdx);
+            <div
+              class="aspect-square rounded-[2px] transition-all hover:scale-125 hover:z-10 cursor-help heat-cell"
+              [ngClass]="getHeatmapCellClass(val)"
+              [title]="day + ' ' + hIdx + 'h: ' + (val | number:'1.0-0') + '%'"
+            ></div>
+          }
+        }
+      </div>
+    </div>
+
+    <!-- Radar placeholder -->
+    <div class="card">
+      <h3 class="section-title mb-6">Radar Compétences</h3>
+      <div class="radar-placeholder">
+        <div class="radar-inner"></div>
+      </div>
+      <div class="mt-4 space-y-2">
+        <div class="flex justify-between items-center">
+          <span class="text-[10px] font-bold text-slate-400 uppercase">Alerte Compétence</span>
+          <span class="text-[10px] font-bold text-amber-500">Secouristes (-12%)</span>
+        </div>
+        <div class="w-full bg-slate-100 dark:bg-slate-800 h-1 rounded-full overflow-hidden">
+          <div class="bg-amber-500 h-full w-2/3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Rotation bars -->
+    <div class="card">
+      <h3 class="section-title mb-6">Répartition Rotation</h3>
+      <div class="rotation-bars">
+        @for (item of rotationData; track item.name) {
+          <div class="bar-row">
+            <span class="text-[8px] font-bold text-slate-400 uppercase truncate">{{ item.name.split(' ')[0] }}</span>
+            <div class="bar-wrap">
+              <div class="bar-fill" [style.width.%]="item.value" [style.background]="item.color"></div>
+            </div>
+            <span class="text-sm font-bold text-slate-900 dark:text-white">{{ item.value }}%</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- What-If Simulation -->
+    <div class="lg:col-span-2 card what-if">
+      <div class="relative z-10">
+        <div class="flex items-center gap-2 mb-6">
+          <div class="p-2 bg-white/10 dark:bg-slate-900/10 rounded-lg">📈</div>
+          <div>
+            <h3 class="text-sm font-bold uppercase tracking-widest">Module What-If</h3>
+            <p class="text-[10px] opacity-60">Simulation d'impact opérationnel</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div class="space-y-6">
+            <div>
+              <div class="flex justify-between items-center mb-4">
+                <label class="text-xs font-bold uppercase tracking-tight">Taux d'absence simulé</label>
+                <span class="text-lg font-bold">{{ absenceSimulation() }}%</span>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="30"
+                [value]="absenceSimulation()"
+                (input)="setAbsenceSimulation(+$any($event.target).value)"
+                class="w-full h-1.5 bg-white/20 rounded-lg appearance-none cursor-pointer accent-white dark:accent-slate-900"
+              />
+              <div class="flex justify-between mt-2 text-[8px] font-bold uppercase opacity-40">
+                <span>Nominal</span>
+                <span>Critique (30%)</span>
+              </div>
+            </div>
+            <div class="p-4 bg-white/5 rounded-xl border border-white/10">
+              <div class="flex items-start gap-3">
+                <span class="text-lg" [class.text-rose-400]="absenceSimulation() > 15" [class.text-amber-400]="absenceSimulation() <= 15">⚠️</span>
+                <div>
+                  <p class="text-xs font-bold">Analyse des risques</p>
+                  <p class="text-[10px] opacity-70 mt-1 leading-relaxed">{{ getRiskMessage() }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="sim-card">
+              <span class="text-[8px] font-bold uppercase opacity-60">Couverture</span>
+              <div class="mt-2">
+                <span class="text-2xl font-bold">{{ formatPercent(metrics().coverage) }}</span>
+                <div class="mt-2 w-full bg-white/10 h-1 rounded-full overflow-hidden">
+                  <div
+                    class="h-full transition-all duration-500"
+                    [class.bg-emerald-400]="metrics().coverage > 90"
+                    [class.bg-rose-400]="metrics().coverage <= 90"
+                    [style.width.%]="metrics().coverage"
+                  ></div>
+                </div>
+              </div>
+            </div>
+            <div class="sim-card">
+              <span class="text-[8px] font-bold uppercase opacity-60">Violations RH</span>
+              <div class="mt-2">
+                <span class="text-2xl font-bold">{{ absenceSimulation() > 15 ? '4' : '0' }}</span>
+                <p class="text-[8px] font-bold uppercase opacity-40 mt-1">Règles métier</p>
+              </div>
+            </div>
+            <div class="sim-card">
+              <span class="text-[8px] font-bold uppercase opacity-60">Coût d'Urgence</span>
+              <div class="mt-2">
+                <span class="text-2xl font-bold">+{{ formatCurrency(absenceSimulation() * 1200) }}</span>
+                <p class="text-[8px] font-bold uppercase opacity-40 mt-1">Est. Intérim</p>
+              </div>
+            </div>
+            <div class="sim-card">
+              <span class="text-[8px] font-bold uppercase opacity-60">Risque Burnout</span>
+              <div class="mt-2">
+                <span class="text-2xl font-bold">{{ absenceSimulation() > 20 ? 'Élevé' : 'Faible' }}</span>
+                <p class="text-[8px] font-bold uppercase opacity-40 mt-1">Indice de charge</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

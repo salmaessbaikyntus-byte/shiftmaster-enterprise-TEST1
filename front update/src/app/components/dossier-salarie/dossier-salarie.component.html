@@ -1,0 +1,129 @@
+<div class="dossier-salarie">
+  <header class="dossier-header">
+    <h1 class="dossier-title">Dossier salarié</h1>
+    <p class="dossier-subtitle">Archive papier numérique — documents scannés classés par type</p>
+  </header>
+
+  <!-- Zone d'upload -->
+  <section class="upload-section">
+    <div class="type-tabs">
+      @for (type of typesOrder; track type) {
+        <button
+          type="button"
+          class="type-tab"
+          [class.active]="selectedType() === type"
+          (click)="setSelectedType(type)"
+        >
+          {{ typeLabels[type] }}
+        </button>
+      }
+    </div>
+
+    <div
+      class="dropzone"
+      [class.drag-over]="dragOver()"
+      [class.uploading]="uploadInProgress()"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave()"
+      (drop)="onDrop($event)"
+    >
+      <input
+        type="file"
+        [accept]="acceptedTypes"
+        class="dropzone-input"
+        (change)="onFileSelected($event)"
+        [disabled]="uploadInProgress()"
+      />
+      @if (uploadInProgress()) {
+        <div class="dropzone-content">
+          <span class="spinner"></span>
+          <span class="dropzone-text">Envoi en cours...</span>
+        </div>
+      } @else {
+        <div class="dropzone-content">
+          <span class="dropzone-icon">📁</span>
+          <span class="dropzone-text">Glissez un PDF ou une image ici</span>
+          <span class="dropzone-hint">{{ acceptedExtensions }}</span>
+        </div>
+      }
+    </div>
+
+    @if (uploadError(); as err) {
+      <p class="upload-error">{{ err }}</p>
+    }
+  </section>
+
+  <!-- Liste par type -->
+  <section class="doc-list-section">
+    @for (type of typesOrder; track type) {
+      @let list = documentsByType().get(type) ?? [];
+      <div class="doc-group">
+        <h2 class="doc-group-title">
+          <span class="doc-group-icon">{{ type === 'SANCTIONS' ? '⚠️' : type === 'AVERTISSEMENTS' ? '📋' : '📄' }}</span>
+          {{ typeLabels[type] }}
+          <span class="doc-group-count">({{ list.length }})</span>
+        </h2>
+        @if (list.length === 0) {
+          <p class="doc-empty">Aucun document dans cette catégorie.</p>
+        } @else {
+          <ul class="doc-cards">
+            @for (doc of list; track doc.id) {
+              <li class="doc-card">
+                <button
+                  type="button"
+                  class="doc-card-preview-btn"
+                  (click)="openPreview(doc)"
+                >
+                  @if (isPdf(doc)) {
+                    <span class="doc-thumb doc-thumb-pdf">PDF</span>
+                  } @else {
+                    <span class="doc-thumb doc-thumb-img">🖼</span>
+                  }
+                </button>
+                <div class="doc-card-body">
+                  <span class="doc-name" [title]="doc.fileName">{{ doc.fileName }}</span>
+                  <span class="doc-meta">{{ formatSize(doc.sizeBytes) }} · {{ formatDate(doc.uploadedAt) }}</span>
+                </div>
+                <button
+                  type="button"
+                  class="doc-card-open"
+                  (click)="openPreview(doc)"
+                  title="Prévisualiser"
+                >
+                  👁
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    }
+  </section>
+
+  <!-- Modal prévisualisation -->
+  @if (previewDoc(); as doc) {
+    <div class="preview-backdrop" (click)="closePreview()" role="button" tabindex="0" (keydown.escape)="closePreview()">
+      <div class="preview-modal" (click)="$event.stopPropagation()">
+        <div class="preview-header">
+          <span class="preview-title">{{ doc.fileName }}</span>
+          <button type="button" class="preview-close" (click)="closePreview()" aria-label="Fermer">✕</button>
+        </div>
+        <div class="preview-body">
+          @if (previewLoading()) {
+            <div class="preview-loading">Chargement...</div>
+          } @else if (previewUrl(); as url) {
+            @if (isPdf(doc)) {
+              <iframe
+                [src]="$any(url)"
+                class="preview-iframe"
+                title="Prévisualisation PDF"
+              ></iframe>
+            } @else {
+              <img [src]="url" [alt]="doc.fileName" class="preview-img" />
+            }
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

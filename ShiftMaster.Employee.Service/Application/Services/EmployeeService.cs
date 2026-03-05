@@ -74,7 +74,7 @@ public class EmployeeService : IEmployeeService
             return null;
 
         var id = Guid.NewGuid();
-        var employee = new Employee
+        var employee = new Domain.Entities.Employee
         {
             Id = id,
             UserId = request.UserId,

@@ -1,0 +1,171 @@
+<div class="reporting-view">
+  <!-- Configuration Bar -->
+  <div class="card config-bar">
+    <div class="flex flex-wrap items-center gap-6">
+      <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
+        @for (cat of reportCategories; track cat) {
+          <button
+            type="button"
+            (click)="setActiveDomain(cat)"
+            class="px-4 py-1.5 text-xs font-semibold rounded-md transition-all domain-btn"
+            [class.active]="activeDomain() === cat"
+          >
+            {{ cat }}
+          </button>
+        }
+      </div>
+
+      <div class="h-8 w-px bg-slate-200 dark:bg-slate-800 hidden md:block"></div>
+
+      <div class="flex items-center gap-4 flex-1 min-w-[300px]">
+        <select class="bg-transparent border-none text-sm font-medium focus:ring-0 cursor-pointer text-slate-700 dark:text-slate-300">
+          @for (type of reportTypes; track type) {
+            <option [value]="type">{{ type }}</option>
+          }
+        </select>
+
+        <div class="flex items-center gap-2 px-3 py-1.5 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-800">
+          <span class="text-slate-400">🕐</span>
+          <span class="text-xs font-medium text-slate-600 dark:text-slate-400">Semaine courante</span>
+        </div>
+
+        <div class="flex items-center gap-2 px-3 py-1.5 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-800">
+          <span class="text-slate-400">🔍</span>
+          <span class="text-xs font-medium text-slate-600 dark:text-slate-400">Département: Support</span>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        (click)="handleGenerate()"
+        [disabled]="isGenerating()"
+        class="btn-generate"
+      >
+        @if (isGenerating()) {
+          <span class="spin">↻</span>
+        } @else {
+          <span>📄</span>
+        }
+        Générer le rapport
+      </button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 flex flex-col gap-6">
+      @if (isGenerating()) {
+        <div class="card generating-card">
+          <h3 class="text-lg font-bold text-center mb-8 text-slate-900 dark:text-white">Génération en cours...</h3>
+          <div class="space-y-6">
+            @for (step of steps; track step; let idx = $index) {
+              <div class="flex items-center gap-4">
+                <div
+                  class="step-dot"
+                  [class.done]="generationStep() > idx"
+                  [class.current]="generationStep() === idx"
+                >
+                  @if (generationStep() > idx) {
+                    ✓
+                  } @else {
+                    {{ idx + 1 }}
+                  }
+                </div>
+                <span
+                  class="text-sm font-medium"
+                  [class.text-slate-900]="generationStep() >= idx"
+                  [class.dark:text-white]="generationStep() >= idx"
+                  [class.text-slate-400]="generationStep() < idx"
+                >
+                  {{ step }}
+                </span>
+              </div>
+            }}
+          </div>
+        </div>
+      } @else {
+        <div class="card">
+          <div class="flex justify-between items-center mb-6">
+            <h3 class="section-title">Historique des rapports</h3>
+            <button type="button" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-slate-400 transition-colors">
+              📦
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-100 dark:border-slate-800">
+                  <th class="pb-3 text-[10px] font-bold uppercase tracking-tighter text-slate-400">ID</th>
+                  <th class="pb-3 text-[10px] font-bold uppercase tracking-tighter text-slate-400">Rapport</th>
+                  <th class="pb-3 text-[10px] font-bold uppercase tracking-tighter text-slate-400">Période</th>
+                  <th class="pb-3 text-[10px] font-bold uppercase tracking-tighter text-slate-400">Auteur</th>
+                  <th class="pb-3 text-[10px] font-bold uppercase tracking-tighter text-slate-400">Statut</th>
+                  <th class="pb-3 text-[10px] font-bold uppercase tracking-tighter text-slate-400 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-50 dark:divide-slate-800/50">
+                @for (item of history; track item.id) {
+                  <tr class="group hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+                    <td class="py-4">
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                        {{ item.id }}
+                      </span>
+                    </td>
+                    <td class="py-4">
+                      <div class="flex flex-col">
+                        <span class="text-sm font-semibold text-slate-900 dark:text-white">{{ item.name }}</span>
+                        <span class="text-[10px] text-slate-400">{{ item.category }}</span>
+                      </div>
+                    </td>
+                    <td class="py-4 text-xs font-medium text-slate-600 dark:text-slate-400">{{ item.period }}</td>
+                    <td class="py-4 text-xs text-slate-500">{{ item.author }}</td>
+                    <td class="py-4">
+                      <div
+                        class="inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-tight status-badge"
+                        [class.valid]="item.status === ReportStatus.VALID"
+                        [class.obsolete]="item.status === ReportStatus.OBSOLETE"
+                      >
+                        @if (item.status === ReportStatus.OBSOLETE) {
+                          <span>⚠</span>
+                        }
+                        {{ item.status }}
+                      </div>
+                    </td>
+                    <td class="py-4 text-right">
+                      <div class="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button type="button" class="action-btn">⬇</button>
+                        <button type="button" class="action-btn">✉</button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Preview Panel -->
+    <div class="card preview-panel">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="section-title">Aperçu rapide</h3>
+        <span class="text-slate-400">🔍</span>
+      </div>
+      <div class="preview-placeholder">
+        <div class="preview-doc"></div>
+        <p class="text-xs font-bold text-slate-900 dark:text-white mb-1">Sélectionnez un rapport</p>
+        <p class="text-[10px] text-slate-400 leading-relaxed">Visualisez les données critiques avant diffusion officielle.</p>
+      </div>
+      <div class="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800 space-y-4">
+        <div class="flex justify-between items-center">
+          <span class="text-[10px] font-bold uppercase text-slate-400">Dernière mise à jour</span>
+          <span class="text-[10px] font-bold text-slate-900 dark:text-white">Aujourd'hui, 14:32</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-[10px] font-bold uppercase text-slate-400">Intégrité des données</span>
+          <span class="text-[10px] font-bold text-emerald-500">100% Vérifié</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

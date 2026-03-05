@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c => c.SwaggerDoc("v1", new() { Title = "ShiftMaster Reporting API", Version = "v1" }));
+builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<ReportingDbContext>(o =>
     o.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection") ?? "Host=localhost;Database=shiftmaster_reporting;Username=postgres;Password=123456789"));
@@ -37,19 +37,7 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
     await DataSeeder.SeedAsync(scope.ServiceProvider.GetRequiredService<ReportingDbContext>());
 
-=======
-using Scalar.AspNetCore;
-
-var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddOpenApi();
-
-var app = builder.Build();
-
 app.MapOpenApi();
->>>>>>> aedb5f8dd3c6b6db4b1b2c72e3afa44ffc977c1b
-if (app.Environment.IsDevelopment())
-    app.MapScalarApiReference();
 
 app.UseAuthentication();
 app.UseAuthorization();

@@ -1,0 +1,140 @@
+<div class="app-root">
+  <!-- Sidebar -->
+  <aside
+    class="sidebar"
+    [class.sidebar-open]="isSidebarOpen()"
+    [class.sidebar-closed]="!isSidebarOpen()"
+  >
+    <div class="sidebar-header">
+      <div class="logo-icon">📦</div>
+      @if (isSidebarOpen()) {
+        <span class="brand">ShiftMaster</span>
+      }
+    </div>
+
+    <nav class="sidebar-nav">
+      <a
+        routerLink="/analytics"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-btn"
+        (click)="setActiveModule('analytics')"
+      >
+        <span>📊</span>
+        @if (isSidebarOpen()) {
+          <span class="nav-label">Analytics</span>
+        }
+      </a>
+      <a
+        routerLink="/reporting"
+        routerLinkActive="active"
+        class="nav-btn"
+        (click)="setActiveModule('reporting')"
+      >
+        <span>📈</span>
+        @if (isSidebarOpen()) {
+          <span class="nav-label">Reporting</span>
+        }
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button type="button" class="nav-btn" (click)="toggleDarkMode()">
+        @if (isDarkMode()) {
+          <span>☀️</span>
+          @if (isSidebarOpen()) {
+            <span class="nav-label">Mode Clair</span>
+          }
+        } @else {
+          <span>🌙</span>
+          @if (isSidebarOpen()) {
+            <span class="nav-label">Mode Sombre</span>
+          }
+        }
+      </button>
+      <button type="button" class="nav-btn">
+        <span>⚙️</span>
+        @if (isSidebarOpen()) {
+          <span class="nav-label">Paramètres</span>
+        }
+      </button>
+      <div class="user-block">
+        <div class="user-avatar">👤</div>
+        @if (isSidebarOpen()) {
+          <div class="user-info">
+            <span class="user-name">Salma E.</span>
+            <span class="user-role">RH Manager</span>
+          </div>
+        }
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main
+    class="main"
+    [class.main-offset-open]="isSidebarOpen()"
+    [class.main-offset-closed]="!isSidebarOpen()"
+  >
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          type="button"
+          class="toggle-sidebar"
+          (click)="toggleSidebar()"
+          [attr.aria-label]="isSidebarOpen() ? 'Réduire le menu' : 'Ouvrir le menu'"
+        >
+          <span class="chevron" [class.rotated]="isSidebarOpen()">›</span>
+        </button>
+        <div class="divider"></div>
+        <h2 class="page-title">{{ getPageTitle() }}</h2>
+      </div>
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            placeholder="Rechercher un employé, KPI, rapport..."
+            class="search-input"
+          />
+        </div>
+        <button type="button" class="icon-btn" aria-label="Notifications">
+          <span>🔔</span>
+          <span class="badge"></span>
+        </button>
+        <button type="button" class="btn-export">
+          <span>📦</span>
+          Export ZIP
+        </button>
+      </div>
+    </header>
+
+    <div class="viewport">
+      <div class="viewport-inner">
+        <header class="content-header">
+          <h1 class="main-title">{{ getMainTitle() }}</h1>
+          <p class="main-subtitle">{{ getMainSubtitle() }}</p>
+        </header>
+        <router-outlet></router-outlet>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <div class="footer-left">
+        <span>ShiftMaster v4.2.0</span>
+        <span class="dot"></span>
+        <span>Serveur: EU-WEST-1</span>
+        <span class="dot"></span>
+        <span class="status-ok">
+          <span class="pulse"></span>
+          Système Opérationnel
+        </span>
+      </div>
+      <div class="footer-right">
+        <a href="#">Documentation</a>
+        <a href="#">Support</a>
+        <a href="#">Confidentialité</a>
+      </div>
+    </footer>
+  </main>
+</div>
